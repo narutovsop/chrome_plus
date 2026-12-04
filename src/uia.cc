@@ -1381,7 +1381,7 @@ bool IsOnNewTabPage(HWND hwnd) {
       L"Новая вкладка",    L"Новая вкладка инкогнито",             // ru
   };
   for (const auto& t : kKnownNtpTitles) {
-    if (selected_name->contains(t) && !selected_name->contains("_")) {
+    if (selected_name->contains(t) && !selected_name->contains(std::string("_"))) {
       return true;
     }
   }
