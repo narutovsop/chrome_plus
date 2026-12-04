@@ -29,5 +29,9 @@ bool SelectTab(const TabHitResult& hit_result);
 [[nodiscard]] bool IsOmniboxEmptyOrDefault(HWND hwnd);
 [[nodiscard]] bool IsOnNewTab(HWND hwnd,
                               const std::vector<std::wstring>& extra_tab_names);
+// keep_last_tab mode 2 only: detects an idle new-tab page WITHOUT the shared
+// `new_tab_disable_name` config, so it cannot leak into the bookmark / url /
+// dragdrop features that own that setting.
+[[nodiscard]] bool IsOnNewTabPage(HWND hwnd);
 
 #endif  // CHROME_PLUS_SRC_UIA_H_
