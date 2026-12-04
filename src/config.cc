@@ -34,7 +34,11 @@ void Config::LoadConfig() {
   managed_updates_ = GetIniInt(L"general", L"managed_updates", 0) != 0;
 
   // tabs
-  keep_last_tab_ = GetIniInt(L"tabs", L"keep_last_tab", 1) != 0;
+  keep_last_tab_mode_ = ::GetPrivateProfileIntW(L"tabs", L"keep_last_tab", 1,
+                                                GetIniPath().c_str());
+  if (keep_last_tab_mode_ < 0 || keep_last_tab_mode_ > 2) {
+    keep_last_tab_mode_ = 1;
+  }
   double_click_close_ = GetIniInt(L"tabs", L"double_click_close", 1) != 0;
   right_click_close_ = GetIniInt(L"tabs", L"right_click_close", 0) != 0;
   wheel_tab_ = GetIniInt(L"tabs", L"wheel_tab", 1) != 0;
