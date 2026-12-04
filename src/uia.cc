@@ -1370,7 +1370,7 @@ bool IsOnNewTabPage(HWND hwnd) {
   // contributes its new-tab title plus the incognito variant, whose title is
   // not a substring of the new-tab button name in most languages.
   static const std::wstring_view kKnownNtpTitles[] = {
-      L"新标签页 - Google Chrome",         L"新的无痕式标签页 - Google Chrome",  // zh-CN
+      L"新标签页",         L"新的无痕式标签页",  // zh-CN
       L"新分頁 - Google Chrome",           L"新無痕分頁 - Google Chrome",        // zh-TW
       L"New Tab - Google Chrome",          L"New Incognito Tab - Google Chrome",  // en-US
   };
