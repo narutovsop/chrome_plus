@@ -955,24 +955,13 @@ ComPtr<IUIAutomationElement> FindRawTabStripRegionAncestor(
 // fullscreen fallback caches no region, so climb to it in the raw view and
 // search it there.
 std::optional<std::wstring> GetNewTabButtonName(const UiaSession& session,
-                                                const TabUiCache& ui) {
-
-  ComPtr<IUIAutomationElement> button;
-  if (ui.region) {
-    button = FindFirstDescendantByClass(
-        ui.region, session.class_conditions.tab_strip_control_button);
-  } else if (const auto region =
-                 FindRawTabStripRegionAncestor(session, ui.container.element)) {
-    if (FAILED(region->FindFirstBuildCache(
-            TreeScope_Subtree,
-            session.class_conditions.tab_strip_control_button.Get(),
-            session.raw_view_request.Get(), button.ReleaseAndGetAddressOf()))) {
-      button = nullptr;
-    }
-  }
+                                                const ComPtr<IUIAutomationElement>& region) {
+ const auto button = FindFirstDescendantByClass(
+      region, session.class_conditions.tab_strip_control_button);
   if (!button) {
     return std::nullopt;
   }
+
   return GetStringProperty(button, UIA_NamePropertyId);
 }
 
@@ -1360,6 +1349,7 @@ bool IsOnNewTabPage(HWND hwnd) {
   if (!selected_name) {
     return false;
   }
+ 
   const auto std_name = GetNewTabButtonName(*session, ui->region);
   if (std_name && selected_name->contains(*std_name)) {
     return true;
