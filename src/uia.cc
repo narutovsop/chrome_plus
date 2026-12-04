@@ -978,6 +978,13 @@ std::optional<std::wstring> GetNewTabButtonName(const UiaSession& session,
     return std::nullopt;
   }
 
+  auto name = GetStringProperty(button, UIA_NamePropertyId);
+  if (name && !name->empty()) {
+    cached_name = name;
+  }
+  return cached_name;
+}
+
 ComPtr<IUIAutomationElement> FindBookmarkInAnchor(
     const ComPtr<IUIAutomationElement>& anchor,
     const ComPtr<IUIAutomationCondition>& item_condition,
