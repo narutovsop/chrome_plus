@@ -956,11 +956,7 @@ ComPtr<IUIAutomationElement> FindRawTabStripRegionAncestor(
 // search it there.
 std::optional<std::wstring> GetNewTabButtonName(const UiaSession& session,
                                                 const TabUiCache& ui) {
-  static std::optional<std::wstring> cached_name;
-  if (cached_name.has_value()) {
-    return cached_name;
-  }
-
+  
   ComPtr<IUIAutomationElement> button;
   if (ui.region) {
     button = FindFirstDescendantByClass(
@@ -978,11 +974,7 @@ std::optional<std::wstring> GetNewTabButtonName(const UiaSession& session,
     return std::nullopt;
   }
 
-  auto name = GetStringProperty(button, UIA_NamePropertyId);
-  if (name && !name->empty()) {
-    cached_name = name;
-  }
-  return cached_name;
+  return GetStringProperty(button, UIA_NamePropertyId);
 }
 
 ComPtr<IUIAutomationElement> FindBookmarkInAnchor(
