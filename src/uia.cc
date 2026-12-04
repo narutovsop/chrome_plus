@@ -956,10 +956,6 @@ ComPtr<IUIAutomationElement> FindRawTabStripRegionAncestor(
 // search it there.
 std::optional<std::wstring> GetNewTabButtonName(const UiaSession& session,
                                                 const TabUiCache& ui) {
-  static std::optional<std::wstring> cached_name;
-  if (cached_name.has_value()) {
-    return cached_name;
-  }
 
   ComPtr<IUIAutomationElement> button;
   if (ui.region) {
@@ -977,12 +973,7 @@ std::optional<std::wstring> GetNewTabButtonName(const UiaSession& session,
   if (!button) {
     return std::nullopt;
   }
-
-  auto name = GetStringProperty(button, UIA_NamePropertyId);
-  if (name && !name->empty()) {
-    cached_name = name;
-  }
-  return cached_name;
+  return GetStringProperty(button, UIA_NamePropertyId);
 }
 
 ComPtr<IUIAutomationElement> FindBookmarkInAnchor(
@@ -1341,5 +1332,50 @@ bool IsOnNewTab(HWND hwnd, const std::vector<std::wstring>& extra_tab_names) {
     }
   }
 
+  return false;
+}
+
+// keep_last_tab mode 2 only. Detects an idle new-tab page through the live
+// new-tab button name (language-agnostic for normal NTP) plus a built-in
+// common-locale fallback for incognito variants whose title is not a
+// substring of the button name. Intentionally does NOT consult
+// `new_tab_disable_name` so this detection cannot alter the bookmark / url /
+// dragdrop features that own that config.
+bool IsOnNewTabPage(HWND hwnd) {
+  UiaSession* session = GetUiaSession();
+  if (!session) {
+    return false;
+  }
+  RECT region_rect;
+  TabUiCache* ui = GetValidatedTabUi(session, hwnd, &region_rect);
+  if (!ui) {
+    return false;
+  }
+  const auto selected_tab = FindSelectedTabElement(*session, ui->container);
+  if (!selected_tab) {
+    return false;
+  }
+  const auto selected_name =
+      GetStringProperty(selected_tab, UIA_NamePropertyId);
+  if (!selected_name) {
+    return false;
+  }
+  const auto std_name = GetNewTabButtonName(*session, ui->region);
+  if (std_name && selected_name->contains(*std_name)) {
+    return true;
+  }
+  // Verified against Chrome's own Locales/<lang>.pak resources. Each locale
+  // contributes its new-tab title plus the incognito variant, whose title is
+  // not a substring of the new-tab button name in most languages.
+  static const std::wstring_view kKnownNtpTitles[] = {
+      L"新标签页 - Google Chrome",         L"新的无痕式标签页 - Google Chrome",  // zh-CN
+      L"新分頁 - Google Chrome",           L"新無痕分頁 - Google Chrome",        // zh-TW
+      L"New Tab - Google Chrome",          L"New Incognito Tab - Google Chrome",  // en-US
+  };
+  for (const auto& t : kKnownNtpTitles) {
+    if (selected_name->contains(t)) {
+      return true;
+    }
+  }
   return false;
 }
