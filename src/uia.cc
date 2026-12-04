@@ -1370,12 +1370,18 @@ bool IsOnNewTabPage(HWND hwnd) {
   // contributes its new-tab title plus the incognito variant, whose title is
   // not a substring of the new-tab button name in most languages.
   static const std::wstring_view kKnownNtpTitles[] = {
-      L"新标签页 - Google Chrome",         L"新的无痕式标签页 - Google Chrome",  // zh-CN
-      L"新分頁 - Google Chrome",           L"新無痕分頁 - Google Chrome",        // zh-TW
-      L"New Tab - Google Chrome",          L"New Incognito Tab - Google Chrome",  // en-US
+      L"新标签页",         L"新的无痕式标签页",  // zh-CN
+      L"新分頁",           L"新無痕分頁",        // zh-TW
+      L"New Tab",          L"New Incognito Tab",  // en-US
+      L"新しいタブ",        L"新しいシークレット タブ",  // ja
+      L"새 탭",            L"새 시크릿 탭",       // ko
+      L"Neuer Tab",        L"Neuer Inkognitotab",  // de
+      L"Nouvel onglet",    L"Nouvel onglet de navigation privée",  // fr
+      L"Nueva pestaña",    L"Nueva pestaña de Incógnito",           // es
+      L"Новая вкладка",    L"Новая вкладка инкогнито",             // ru
   };
   for (const auto& t : kKnownNtpTitles) {
-    if (selected_name->contains(t)) {
+    if (selected_name->contains(t) && !selected_name->contains("_")) {
       return true;
     }
   }
