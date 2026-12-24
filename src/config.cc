@@ -53,6 +53,17 @@ int Config::ReadHoverTabDelay() {
   return delay < 0 || delay > kMaxDelayMs ? kDefaultDelayMs : delay;
 }
 
+int Config::ReadKeepLastTab() {
+  const std::wstring value = GetIniString(L"tabs", L"keep_last_tab");
+  if (value.empty() || ::_wcsicmp(value.c_str(), L"true") == 0) {
+    return 1;
+  }
+  if (::_wcsicmp(value.c_str(), L"false") == 0) {
+    return 0;
+  }
+  return GetIniInt(L"tabs", L"keep_last_tab", 1);
+}
+
 std::vector<std::wstring> Config::ReadNewTabNames() {
   return StringSplit(GetIniString(L"tabs", L"new_tab_disable_name"), L',',
                      L"\"");
