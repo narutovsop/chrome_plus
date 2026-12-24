@@ -95,7 +95,7 @@ jobs:
           name: version-${{ matrix.arch }}${{ env.BUILD_MODE == 'debug' && '-debug' || '' }}-${{ env.VERSION }}
           path: out/${{ matrix.arch }}/${{ env.BUILD_MODE }}/*
 
-   create_pr:
+  create_pr:
     needs: build
     runs-on: ubuntu-slim
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.version != ''
