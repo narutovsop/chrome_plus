@@ -95,25 +95,8 @@ jobs:
           name: version-${{ matrix.arch }}${{ env.BUILD_MODE == 'debug' && '-debug' || '' }}-${{ env.VERSION }}
           path: out/${{ matrix.arch }}/${{ env.BUILD_MODE }}/*
 
-      - name: Build Tests
-        env:
-          BUILD_ARCH: ${{ matrix.arch }}
-        run: .\build.cmd $env:BUILD_ARCH $env:BUILD_MODE test norun "version=$env:VERSION"
-
-      - name: Upload Tests
-        uses: actions/upload-artifact@v7
-        env:
-          TESTS: build/ninja-${{ matrix.arch }}/${{ env.BUILD_MODE == 'debug' && 'Debug' || 'MinSizeRel' }}
-        with:
-          name: tests-${{ matrix.arch }}
-          path: |
-            ${{ env.TESTS }}/*_tests.exe
-            ${{ env.TESTS }}/version.dll
-            ${{ env.TESTS }}/chrome++.ini
-          if-no-files-found: error
-
    create_pr:
-    needs: [build]
+    needs: build
     runs-on: ubuntu-slim
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.version != ''
 
