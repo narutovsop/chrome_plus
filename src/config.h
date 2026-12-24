@@ -25,12 +25,8 @@ struct Config {
   bool managed_updates = GetIniBool(L"general", L"managed_updates", false);
   bool debug_log = GetIniBool(L"general", L"debug_log", false);
 
-  // bool keep_last_tab = GetIniBool(L"tabs", L"keep_last_tab", true);
-  int keep_last_tab_mode_ = ::GetPrivateProfileIntW(L"tabs", L"keep_last_tab", 1,
-                                                GetIniPath().c_str());
-  if (keep_last_tab_mode_ < 0 || keep_last_tab_mode_ > 2) {
-    keep_last_tab_mode_ = 1;
-  }
+  bool keep_last_tab = GetIniBool(L"tabs", L"keep_last_tab", true);
+  
   bool double_click_close = GetIniBool(L"tabs", L"double_click_close", true);
   bool right_click_close = GetIniBool(L"tabs", L"right_click_close", false);
   bool wheel_tab = GetIniBool(L"tabs", L"wheel_tab", true);
