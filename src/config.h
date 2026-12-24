@@ -25,7 +25,7 @@ struct Config {
   bool managed_updates = GetIniBool(L"general", L"managed_updates", false);
   bool debug_log = GetIniBool(L"general", L"debug_log", false);
 
-  bool keep_last_tab = GetIniBool(L"tabs", L"keep_last_tab", true);
+  int keep_last_tab = ReadKeepLastTab();
   
   bool double_click_close = GetIniBool(L"tabs", L"double_click_close", true);
   bool right_click_close = GetIniBool(L"tabs", L"right_click_close", false);
@@ -45,6 +45,7 @@ struct Config {
   static std::wstring ReadCommandLine();
   static std::optional<std::wstring> ReadDir(const wchar_t* key,
                                              const wchar_t* default_name);
+  static int ReadKeepLastTab();
   static int ReadHoverTabDelay();
   static std::vector<std::wstring> ReadNewTabNames();
   static std::vector<IniEntry> ReadKeyMappings();
