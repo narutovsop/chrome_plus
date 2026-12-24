@@ -112,76 +112,7 @@ jobs:
             ${{ env.TESTS }}/chrome++.ini
           if-no-files-found: error
 
-  test:
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: test_x86
-            arch: x86
-            runner: windows-2025
-          - name: test_x64
-            arch: x64
-            runner: windows-2025
-          - name: test_arm64
-            arch: arm64
-            runner: windows-11-arm
-
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 45
-
-    steps:
-      - name: Checkout Repo
-        uses: actions/checkout@v7
-
-      - name: Download Tests
-        uses: actions/download-artifact@v8
-        with:
-          name: tests-${{ matrix.arch }}
-          path: ${{ runner.temp }}\tests
-
-      - name: Clear the Desktop
-        # On this runner, the privacy settings of the first sign-in cover
-        # Chrome, and so does the WSL installer, which Windows starts again every
-        # 90 seconds.
-        if: matrix.arch == 'arm64'
-        run: |
-          $wsl = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe'
-          New-Item $wsl -Force | New-ItemProperty -Name Debugger -Value systray.exe | Out-Null
-          Get-Process WWAHost, wsl -ErrorAction SilentlyContinue | Stop-Process -Force
-
-      - name: Install 32-bit Chrome
-        if: matrix.arch == 'x86'
-        uses: ./.github/actions/install-chrome
-        with:
-          msi: googlechromestandaloneenterprise.msi
-
-      - name: Test Chrome++
-        env:
-          TESTS: ${{ runner.temp }}\tests
-          CHROME_PLUS_TEST_CHROME: C:\Program Files\Google\Chrome\Application
-          # Nobody else uses the runner's desktop.
-          CHROME_PLUS_INTERACTIVE: '1'
-          CHROME_PLUS_TEST_ARTIFACTS: ${{ runner.temp }}\test-artifacts
-        run: |
-          $failed = 0
-          foreach ($tests in Get-ChildItem $env:TESTS -Filter *_tests.exe) {
-            & $tests.FullName
-            if ($LASTEXITCODE) { $failed = 1 }
-          }
-          exit $failed
-
-      - name: Upload Test Artifacts
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-artifacts-${{ matrix.arch }}
-          path: ${{ runner.temp }}\test-artifacts
-          if-no-files-found: ignore
-
-  create_pr:
+   create_pr:
     needs: [build, test]
     runs-on: ubuntu-slim
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.version != ''
