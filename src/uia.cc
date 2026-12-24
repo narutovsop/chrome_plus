@@ -1456,14 +1456,32 @@ bool IsOnNewTab(HWND hwnd, const std::vector<std::wstring>& extra_tab_names) {
     return false;
   }
 
+  // 辅助判断：完全相等，或以 Chrome 状态后缀（" - "）分隔开头
+  auto is_exact_or_with_suffix = [](std::wstring_view full_name,
+                                    std::wstring_view target) {
+    if (target.empty()) {
+      return false;
+    }
+    if (full_name == target) {
+      return true;
+    }
+    // 兼容 Chrome 给标签页附加的状态后缀（如 "新标签页 - 内存节省程序"）
+    return full_name.starts_with(target) &&
+           full_name.substr(target.size()).starts_with(L" - ");
+  };
+ 
   const auto std_name = GetNewTabButtonName(*session, *ui);
-  if (std_name && selected_name->contains(*std_name)) {
+  if (std_name && is_exact_or_with_suffix(*selected_name, *std_name)) {
+    return true;
+  }
+
+  // 兼容隐身（无痕）模式的新标签页标题（+号按钮仍为“新标签页”，但标签页标题为“新的无痕式标签页”）  
+  if (is_exact_or_with_suffix(*selected_name, L"新的无痕式标签页")) {
     return true;
   }
 
   for (size_t i = 0; i < extra_tab_names.size(); ++i) {
-    if (!extra_tab_names[i].empty() &&
-        selected_name->contains(extra_tab_names[i])) {
+    if (is_exact_or_with_suffix(*selected_name, extra_tab_names[i])) {
       return true;
     }
   }
