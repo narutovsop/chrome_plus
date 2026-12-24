@@ -82,6 +82,13 @@ bool ReplaceIfLast(const TabClose& close, std::wstring_view gesture, POINT pt) {
   if (close.open_tabs != 1) {
     return false;
   }
+  HWND hwnd = GetChromeRootWindowAt(pt);
+  if (config.keep_last_tab == 2 &&
+      IsOnNewTab(hwnd, config.new_tab_disable_name)) {
+    DebugLog(L"{} at {}: the last tab is a New Tab, closing the window",
+             gesture, PointText(pt));
+    return false;
+  }
   ReplaceLastTab(WindowFromPoint(pt));
   DebugLog(L"{} at {}: replaced the last tab with a new one", gesture,
            PointText(pt));
@@ -502,6 +509,12 @@ bool HandleKeepTab(WPARAM wParam, LPARAM lParam) {
     return false;
   }
 
+  if (config.keep_last_tab == 2 &&
+      IsOnNewTab(hwnd, config.new_tab_disable_name)) {
+    DebugLog(L"{}: the last tab is a New Tab, passed to Chrome", key);
+    return false;
+  }
+    
   ReplaceLastTab(hwnd);
   DebugLog(L"{}: replaced the last tab with a new one", key);
   return true;
