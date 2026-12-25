@@ -1475,7 +1475,7 @@ bool IsOnNewTab(HWND hwnd, const std::vector<std::wstring>& extra_tab_names) {
     return true;
   }
 
-  // 兼容隐身（无痕）模式的新标签页标题（+号按钮仍为“新标签页”，但标签页标题为“新的无痕式标签页”）  
+  /*// 兼容隐身（无痕）模式的新标签页标题（+号按钮仍为“新标签页”，但标签页标题为“新的无痕式标签页”）  
   if (is_exact_or_with_suffix(*selected_name, L"新的无痕式标签页")) {
     return true;
   }
@@ -1484,7 +1484,7 @@ bool IsOnNewTab(HWND hwnd, const std::vector<std::wstring>& extra_tab_names) {
     if (is_exact_or_with_suffix(*selected_name, extra_tab_names[i])) {
       return true;
     }
-  }
+  }*/
 
   DebugLog(
       L"UIA: New Tab check: the selected tab's name contains neither "
