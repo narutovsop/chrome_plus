@@ -620,11 +620,16 @@ void TabBookmark() {
 }
 
 bool TryKeepLastTabOnCloseCommand(HWND hwnd, std::wstring_view trigger) {
-  if (!GetConfig().keep_last_tab || !hwnd) {
+  if (!GetConfig().keep_last_tab) {
     return false;
   }
 
-  const auto tabs = FindOpenTabs(hwnd);
+  const HWND browser = hwnd ? hwnd : GetForegroundBrowser();
+  if (!browser) {
+    return false;
+  }
+
+  const auto tabs = FindOpenTabs(browser);
   if (!tabs || tabs->count == 0) {
     DebugLog("{}: no tab strip in the window, passed to Chrome", trigger);
     return false;
@@ -637,14 +642,15 @@ bool TryKeepLastTabOnCloseCommand(HWND hwnd, std::wstring_view trigger) {
   }
 
   if (GetConfig().keep_last_tab == 2 &&
-      IsOnNewTab(hwnd, GetConfig().new_tab_disable_name)) {
+      IsOnNewTab(browser, GetConfig().new_tab_disable_name)) {
     NoteClosingTab({tabs->selected, /*selected=*/true});
     DebugLog("{}: the last tab is a New Tab, passed to Chrome", trigger);
     return false;
   }
 
   NoteReplacedTab(tabs->selected);
-  ReplaceLastTab(hwnd);
+  ReplaceLastTab(browser);
   DebugLog("{}: replaced the last tab with a new one", trigger);
   return true;
 }
+
