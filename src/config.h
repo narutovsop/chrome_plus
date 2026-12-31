@@ -45,7 +45,6 @@ class Config {
   bool wheel_tab_when_press_rbutton =
       tabs_.GetBool(L"wheel_tab_when_press_rbutton", true);
   bool hover_tab = tabs_.GetBool(L"hover_tab", false);
-  static int ReadKeepLastTab();
   int hover_tab_delay = ReadHoverTabDelay();
   NewTabMode open_url_new_tab = ReadNewTabMode(L"open_url_new_tab");
   NewTabMode open_bookmark_new_tab = ReadNewTabMode(L"open_bookmark_new_tab");
@@ -58,6 +57,7 @@ class Config {
   std::wstring ReadCommandLine() const;
   std::optional<std::wstring> ReadDir(std::wstring_view key,
                                       const wchar_t* default_name) const;
+  int ReadKeepLastTab() const;
   int ReadHoverTabDelay() const;
   NewTabMode ReadNewTabMode(std::wstring_view key) const;
   std::vector<std::wstring> ReadNewTabNames() const;
