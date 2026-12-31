@@ -93,11 +93,21 @@ bool ReplaceIfLast(const TabClose& close, std::wstring_view gesture, POINT pt) {
     NoteClosingTab(*close.tab);
     return false;
   }
+  HWND root = GetChromeRootWindowAt(pt);
+  HWND hwnd = root ? root : GetAncestor(WindowFromPoint(pt), GA_ROOT);
+  if (GetConfig().keep_last_tab == 2 &&
+      IsOnNewTab(hwnd, GetConfig().new_tab_disable_name)) {
+    NoteClosingTab(*close.tab);
+    DebugLog("{} at {}: the last tab is a New Tab, closing the window",
+             gesture, pt);
+    return false;
+  }
   NoteReplacedTab(close.tab->id);
-  ReplaceLastTab(WindowFromPoint(pt));
+  ReplaceLastTab(hwnd ? hwnd : WindowFromPoint(pt));
   DebugLog("{} at {}: replaced the last tab with a new one", gesture, pt);
   return true;
 }
+
 
 // Logs a gesture left to Chrome with what was under the cursor, so a report
 // shows why a tab gesture missed. Gestures over web content aren't logged:
@@ -516,6 +526,13 @@ bool HandleKeepTab(WPARAM wParam, LPARAM lParam) {
     return false;
   }
 
+  if (GetConfig().keep_last_tab == 2 &&
+      IsOnNewTab(hwnd, GetConfig().new_tab_disable_name)) {
+    NoteClosingTab({tabs->selected, /*selected=*/true});
+    DebugLog("{}: the last tab is a New Tab, passed to Chrome", key);
+    return false;
+  }
+    
   NoteReplacedTab(tabs->selected);
   ReplaceLastTab(hwnd);
   DebugLog("{}: replaced the last tab with a new one", key);
