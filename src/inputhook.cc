@@ -14,6 +14,7 @@ namespace {
 
 std::vector<InputHandler> keyboard_handlers;
 std::vector<InputHandler> mouse_handlers;
+std::vector<MessageHandler> message_handlers;
 
 // Whether a press repeats the one before it because the key is held.
 // `KF_REPEAT` can miss that: a mapping to the same key with other modifiers
@@ -91,10 +92,17 @@ LRESULT CALLBACK MouseProc(int nCode, WPARAM wParam, LPARAM lParam) {
 // Windows calls this right after `MouseProc` lets a message through, and unlike
 // there the message can still be changed.
 LRESULT CALLBACK GetMessageProc(int nCode, WPARAM wParam, LPARAM lParam) {
-  if (nCode == HC_ACTION && wParam == PM_REMOVE && keys_for_mouse) {
+  if (nCode == HC_ACTION && wParam == PM_REMOVE) {
     auto* message = reinterpret_cast<MSG*>(lParam);
-    if (message->message >= WM_MOUSEFIRST && message->message <= WM_MOUSELAST) {
+    if (keys_for_mouse && message->message >= WM_MOUSEFIRST &&
+        message->message <= WM_MOUSELAST) {
       message->wParam |= std::exchange(keys_for_mouse, 0);
+    }
+    for (const MessageHandler handler : message_handlers) {
+      if (handler(message)) {
+        message->message = WM_NULL;
+        break;
+      }
     }
   }
   return CallNextHookEx(message_hook, nCode, wParam, lParam);
@@ -108,6 +116,10 @@ void RegisterKeyboardHandler(InputHandler handler) {
 
 void RegisterMouseHandler(InputHandler handler) {
   mouse_handlers.push_back(handler);
+}
+
+void RegisterMessageHandler(MessageHandler handler) {
+  message_handlers.push_back(handler);
 }
 
 bool IsKeyPressed(int vk) {
@@ -148,7 +160,8 @@ void InstallInputHooks() {
   }
   // This one runs for every message, and only bookmarks need it
   // (`HoldKeysForMouse`).
-  if (GetConfig().open_bookmark_new_tab == NewTabMode::kOff) {
+  if (GetConfig().open_bookmark_new_tab == NewTabMode::kOff &&
+      message_handlers.empty()) {
     return;
   }
   message_hook = SetWindowsHookEx(WH_GETMESSAGE, GetMessageProc,
