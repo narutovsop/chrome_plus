@@ -5,13 +5,12 @@
 
 // Returns whether Chrome doesn't get the message.
 using InputHandler = bool (*)(WPARAM wParam, LPARAM lParam);
+using MessageHandler = bool (*)(MSG* msg);
 
 // A message goes to the handlers in the order they were registered, up to the
 // first that keeps it from Chrome.
 void RegisterKeyboardHandler(InputHandler handler);
 void RegisterMouseHandler(InputHandler handler);
-
-using MessageHandler = bool (*)(MSG* msg);
 void RegisterMessageHandler(MessageHandler handler);
 
 bool IsKeyPressed(int vk);
