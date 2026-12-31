@@ -22,6 +22,8 @@
 
 namespace {
 
+bool ignore_next_close_command = false;
+
 // Why Chrome doesn't get the rest of a press.
 constexpr std::wstring_view kAfterClose = L"the tab close";
 constexpr std::wstring_view kAfterWheel =
@@ -256,6 +258,7 @@ bool HandleDoubleClick(const Press& press) {
     return true;
   }
   if (!ReplaceIfLast(close, L"Double-click", pt)) {
+    ignore_next_close_command = true;
     ExecuteCommand(IDC_CLOSE_TAB, WindowFromPoint(pt));
     DebugLog("Double-click at {}: closed the tab", pt);
   }
@@ -585,9 +588,63 @@ bool TabBookmarkKeyboardHandler(WPARAM wParam, LPARAM lParam) {
   return HandleKeepTab(wParam, lParam) || HandleOpenUrlNewTab(wParam, lParam);
 }
 
+bool TabBookmarkMessageHandler(MSG* msg) {
+  if (!GetConfig().keep_last_tab) {
+    return false;
+  }
+
+  if ((msg->message != WM_COMMAND && msg->message != WM_SYSCOMMAND) ||
+      LOWORD(msg->wParam) != IDC_CLOSE_TAB) {
+    return false;
+  }
+
+  if (std::exchange(ignore_next_close_command, false)) {
+    return false;
+  }
+
+  HWND root = msg->hwnd ? GetAncestor(msg->hwnd, GA_ROOT) : nullptr;
+  HWND hwnd = root ? root : msg->hwnd;
+  if (!hwnd || !IsChromeWindow(hwnd)) {
+    return false;
+  }
+
+  return TryKeepLastTabOnCloseCommand(hwnd, L"Command 34015");
+}
+
 }  // namespace
 
 void TabBookmark() {
   RegisterMouseHandler(TabBookmarkMouseHandler);
   RegisterKeyboardHandler(TabBookmarkKeyboardHandler);
+  RegisterMessageHandler(TabBookmarkMessageHandler);
+}
+
+bool TryKeepLastTabOnCloseCommand(HWND hwnd, std::wstring_view trigger) {
+  if (!GetConfig().keep_last_tab || !hwnd) {
+    return false;
+  }
+
+  const auto tabs = FindOpenTabs(hwnd);
+  if (!tabs || tabs->count == 0) {
+    DebugLog("{}: no tab strip in the window, passed to Chrome", trigger);
+    return false;
+  }
+
+  if (tabs->count > 1) {
+    NoteClosingTab({tabs->selected, /*selected=*/true});
+    DebugLog("{}: {} tabs, passed to Chrome", trigger, tabs->count);
+    return false;
+  }
+
+  if (GetConfig().keep_last_tab == 2 &&
+      IsOnNewTab(hwnd, GetConfig().new_tab_disable_name)) {
+    NoteClosingTab({tabs->selected, /*selected=*/true});
+    DebugLog("{}: the last tab is a New Tab, passed to Chrome", trigger);
+    return false;
+  }
+
+  NoteReplacedTab(tabs->selected);
+  ReplaceLastTab(hwnd);
+  DebugLog("{}: replaced the last tab with a new one", trigger);
+  return true;
 }
