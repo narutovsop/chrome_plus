@@ -16,6 +16,7 @@
 #include "inputhook.h"
 #include "keycombo.h"
 #include "postkey.h"
+#include "tabbookmark.h"
 #include "utils.h"
 
 namespace {
@@ -163,7 +164,11 @@ void ExecuteMappedCommand(const KeyMapping& mapping) {
   const std::vector<WORD> to_release = GetHeldKeys(mapping.source.modifiers);
 
   SendModifiers(to_release, KeyAction::kRelease);
-  ExecuteCommand(mapping.target_command);
+  const HWND browser = GetAncestor(GetForegroundWindow(), GA_ROOTOWNER);
+  if (mapping.target_command != IDC_CLOSE_TAB ||
+      !TryKeepLastTabOnCloseCommand(browser, L"Key mapping command:34015")) {
+    ExecuteCommand(mapping.target_command);
+  }
   SendModifiers(to_release, KeyAction::kPress);
 }
 
