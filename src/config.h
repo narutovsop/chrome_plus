@@ -38,13 +38,14 @@ class Config {
   bool managed_updates = general_.GetBool(L"managed_updates", false);
   bool debug_log = general_.GetBool(L"debug_log", false);
 
-  bool keep_last_tab = tabs_.GetBool(L"keep_last_tab", true);
+  int keep_last_tab = ReadKeepLastTab();
   bool double_click_close = tabs_.GetBool(L"double_click_close", true);
   bool right_click_close = tabs_.GetBool(L"right_click_close", false);
   bool wheel_tab = tabs_.GetBool(L"wheel_tab", true);
   bool wheel_tab_when_press_rbutton =
       tabs_.GetBool(L"wheel_tab_when_press_rbutton", true);
   bool hover_tab = tabs_.GetBool(L"hover_tab", false);
+  static int ReadKeepLastTab();
   int hover_tab_delay = ReadHoverTabDelay();
   NewTabMode open_url_new_tab = ReadNewTabMode(L"open_url_new_tab");
   NewTabMode open_bookmark_new_tab = ReadNewTabMode(L"open_bookmark_new_tab");
