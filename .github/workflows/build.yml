@@ -12,6 +12,7 @@ on:
       - ".github/ISSUE_TEMPLATE/**"
       - ".github/workflows/delete_old_workflow_runs.yml"
       - ".github/workflows/genReleaseNote.sh"
+      - 'src/**'
   pull_request:
     paths-ignore:
       - ".clang-format"
@@ -23,6 +24,7 @@ on:
       - ".github/ISSUE_TEMPLATE/**"
       - ".github/workflows/delete_old_workflow_runs.yml"
       - ".github/workflows/genReleaseNote.sh"
+      - 'src/**'
   workflow_dispatch:
     inputs:
       version:
