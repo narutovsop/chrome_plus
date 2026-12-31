@@ -11,6 +11,9 @@ using InputHandler = bool (*)(WPARAM wParam, LPARAM lParam);
 void RegisterKeyboardHandler(InputHandler handler);
 void RegisterMouseHandler(InputHandler handler);
 
+using MessageHandler = bool (*)(MSG* msg);
+void RegisterMessageHandler(MessageHandler handler);
+
 bool IsKeyPressed(int vk);
 
 // Whether the cursor has gone further from `from` to `to` than Chrome allows
